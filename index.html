@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тэнцвэр — 10-11-р ангийн хими</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A2B3C;
+    --ink-soft:#3D5266;
+    --paper:#EEF2EE;
+    --paper-line:#D8E1D9;
+    --card:#FFFFFF;
+    --flame:#E2601E;
+    --flame-soft:#FBE6D8;
+    --cuso4:#2D7A8C;
+    --cuso4-soft:#DCEEF1;
+    --pink:#C8456F;
+    --pink-soft:#F8E1E9;
+    --green:#3E8E55;
+    --green-soft:#DFF0E1;
+    --radius:14px;
+    --shadow:0 2px 0 rgba(26,43,60,0.06), 0 10px 24px -16px rgba(26,43,60,0.25);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Manrope',sans-serif;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size:28px 28px;
+    line-height:1.55;
+  }
+
+  h1,h2,h3{font-family:'Unbounded',sans-serif; margin:0; letter-spacing:-0.01em;}
+  a{color:var(--cuso4); text-decoration:none;}
+  :focus-visible{outline:3px solid var(--flame); outline-offset:2px; border-radius:4px;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(238,242,238,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px; max-width:1040px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Unbounded',sans-serif; font-weight:800; font-size:1.05rem;
+    letter-spacing:0.04em; color:var(--ink); display:flex; align-items:center; gap:8px;
+  }
+  .logo-mark{
+    width:22px; height:22px; border-radius:6px; background:var(--flame);
+    display:inline-block; position:relative; flex-shrink:0;
+  }
+  .logo-mark::after{
+    content:""; position:absolute; left:50%; top:50%; width:12px; height:2px;
+    background:#fff; transform:translate(-50%,-50%) rotate(-12deg); border-radius:2px;
+  }
+  .grade-toggle{display:flex; gap:6px; background:var(--card); border-radius:10px; padding:4px; border:1px solid var(--paper-line);}
+  .grade-btn{
+    font-family:'JetBrains Mono',monospace; font-size:0.82rem; font-weight:700;
+    border:none; background:transparent; padding:7px 14px; border-radius:7px; cursor:pointer;
+    color:var(--ink-soft); transition:all 0.2s ease;
+  }
+  .grade-btn.active{background:var(--ink); color:#fff;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:60px 0 36px;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:600;
+    color:var(--flame); letter-spacing:0.12em; text-transform:uppercase;
+    margin-bottom:10px; display:block;
+  }
+  .hero h1{font-size:2.3rem; line-height:1.12; margin-bottom:14px; font-weight:700; max-width:640px;}
+  .hero p{font-size:1.02rem; color:var(--ink-soft); max-width:560px; margin:0;}
+
+  /* ---------- GRADE SECTIONS ---------- */
+  .grade-section{display:none; padding-bottom:60px;}
+  .grade-section.active{display:block;}
+
+  .group-block{margin-bottom:36px;}
+  .group-head{
+    display:flex; align-items:baseline; gap:12px; margin-bottom:16px;
+  }
+  .group-head h2{font-size:1.25rem;}
+  .group-count{
+    font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--ink-soft);
+    background:var(--card); border-radius:20px; padding:3px 10px; border:1px solid var(--paper-line);
+  }
+
+  .topic-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;}
+
+  .topic-card{
+    display:flex; align-items:center; gap:14px;
+    background:var(--card); border-radius:12px; padding:16px 18px;
+    box-shadow:var(--shadow); border-left:4px solid var(--cuso4);
+    transition:transform 0.15s ease;
+  }
+  .topic-card.ready{cursor:pointer;}
+  .topic-card.ready:hover{transform:translateX(2px);}
+  .topic-card.soon{
+    border-left-color:var(--paper-line); opacity:0.72; cursor:default;
+  }
+  .topic-num{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:0.82rem;
+    color:var(--ink-soft); flex-shrink:0; width:22px;
+  }
+  .topic-title{font-weight:600; font-size:0.95rem; color:var(--ink); flex:1;}
+  .topic-card.soon .topic-title{color:var(--ink-soft);}
+  .topic-status{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700;
+    padding:3px 8px; border-radius:6px; flex-shrink:0; white-space:nowrap;
+  }
+  .topic-status.ready{background:var(--green-soft); color:var(--green);}
+  .topic-status.soon{background:var(--paper); color:var(--ink-soft);}
+
+  /* group accent colors by category */
+  .group-general .topic-card.ready{border-left-color:var(--cuso4);}
+  .group-physical .topic-card.ready{border-left-color:var(--flame);}
+  .group-inorganic .topic-card.ready{border-left-color:var(--green);}
+  .group-organic .topic-card.ready{border-left-color:var(--pink);}
+
+  footer{padding:30px 0 60px; text-align:center; color:var(--ink-soft); font-size:0.85rem;}
+
+  @media (max-width:700px){
+    .topic-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:1.8rem;}
+    .topbar-inner{flex-direction:column; gap:10px; align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="logo"><span class="logo-mark"></span>ТЭНЦВЭР</a>
+    <div class="grade-toggle">
+      <button class="grade-btn active" id="btnGrade10" onclick="showGrade(10)">10-Р АНГИ</button>
+      <button class="grade-btn" id="btnGrade11" onclick="showGrade(11)">11-Р АНГИ</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <span class="eyebrow">10-11-р анги · Хими</span>
+    <h1>Химийн хичээлийн дадлага хуудас</h1>
+    <p>Онол, жишээ бодлого, оноотой тестээр сэдэв бүрийг бататгаж сурцгаая. Бэлэн болсон сэдвүүд дээр дарж шууд эхэлж болно.</p>
+  </section>
+
+  <!-- ===================== GRADE 10 ===================== -->
+  <section class="grade-section active" id="grade10">
+
+    <div class="group-block group-general">
+      <div class="group-head">
+        <h2>Ерөнхий хими</h2>
+        <span class="group-count">9 сэдэв</span>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card soon"><span class="topic-num">01</span><span class="topic-title">Атом ба молекул масс</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">02</span><span class="topic-title">Бодисын тоо хэмжээ</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <a class="topic-card ready" href="urvaliin-tootso-bodlogo.html"><span class="topic-num">03</span><span class="topic-title">Химийн урвалын тооцоот бодлого</span><span class="topic-status ready">Бэлэн</span></a>
+        <div class="topic-card soon"><span class="topic-num">04</span><span class="topic-title">Химийн бодисын томьёо зохиох</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">05</span><span class="topic-title">Химийн урвалын гарц тооцоолох</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">06</span><span class="topic-title">Бодисын цэвэршлийн зэрэг тооцоолох</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">07</span><span class="topic-title">Цаасан хроматографийн арга</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">08</span><span class="topic-title">Давс гарган авах, цэвэрлэх арга</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">09</span><span class="topic-title">Ион ба хийг таних арга</span><span class="topic-status soon">Тун удахгүй</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== GRADE 11 ===================== -->
+  <section class="grade-section" id="grade11">
+
+    <div class="group-block group-general">
+      <div class="group-head">
+        <h2>Ерөнхий хими</h2>
+        <span class="group-count">7 сэдэв</span>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card soon"><span class="topic-num">01</span><span class="topic-title">Уусмалын концентраци тооцоолох</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">02</span><span class="topic-title">Химийн урвалын хурд</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">03</span><span class="topic-title">Химийн тэнцвэр</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">04</span><span class="topic-title">Хүчил, суурь, давсны онол</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">05</span><span class="topic-title">pH тооцоолох</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">06</span><span class="topic-title">Давсны гидролиз</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">07</span><span class="topic-title">Исэлдэлт-багасалтын урвал</span><span class="topic-status soon">Тун удахгүй</span></div>
+      </div>
+    </div>
+
+    <div class="group-block group-physical">
+      <div class="group-head">
+        <h2>Физик хими</h2>
+        <span class="group-count">4 сэдэв</span>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card soon"><span class="topic-num">01</span><span class="topic-title">Химийн энерги (термохими)</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">02</span><span class="topic-title">Цахилгаан хими</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">03</span><span class="topic-title">Атомын бүтэц, электрон тойрог</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">04</span><span class="topic-title">Химийн холбоо, молекулын хэлбэр</span><span class="topic-status soon">Тун удахгүй</span></div>
+      </div>
+    </div>
+
+    <div class="group-block group-inorganic">
+      <div class="group-head">
+        <h2>Органик бус хими</h2>
+        <span class="group-count">4 сэдэв</span>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card soon"><span class="topic-num">01</span><span class="topic-title">Металлын ерөнхий шинж чанар</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">02</span><span class="topic-title">Шилжилтийн металлууд</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">03</span><span class="topic-title">Металл бусын ерөнхий шинж чанар</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">04</span><span class="topic-title">Комплекс нэгдэл</span><span class="topic-status soon">Тун удахгүй</span></div>
+      </div>
+    </div>
+
+    <div class="group-block group-organic">
+      <div class="group-head">
+        <h2>Органик хими</h2>
+        <span class="group-count">3 сэдэв</span>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card soon"><span class="topic-num">01</span><span class="topic-title">Органик химийн үндэс, нэршил</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">02</span><span class="topic-title">Алкан, алкен, алкин</span><span class="topic-status soon">Тун удахгүй</span></div>
+        <div class="topic-card soon"><span class="topic-num">03</span><span class="topic-title">Аромат нэгдэл (бензол)</span><span class="topic-status soon">Тун удахгүй</span></div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer>ТЭНЦВЭР — 10-11-р ангийн сурагчдад зориулсан химийн дадлага хуудас.</footer>
+
+<script>
+  function showGrade(g){
+    document.getElementById('grade10').classList.toggle('active', g===10);
+    document.getElementById('grade11').classList.toggle('active', g===11);
+    document.getElementById('btnGrade10').classList.toggle('active', g===10);
+    document.getElementById('btnGrade11').classList.toggle('active', g===11);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+</script>
+
+</body>
+</html>
